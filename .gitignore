@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# 构建产物（安装包通过 GitHub Release 发布）
+dist/
+
+# 图标生成过程的中间产物
+Resources/AppIcon.iconset/
+Resources/IconCandidates/
+
+# Python
+__pycache__/
+*.py[cod]

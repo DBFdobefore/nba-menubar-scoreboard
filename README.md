@@ -10,8 +10,8 @@
 
 前往 [Releases](https://github.com/DBFdobefore/nba-menubar-scoreboard/releases) 下载最新版本：
 
-- `NBA比分-*.dmg`：拖拽安装，双击后把 App 拖进「应用程序」快捷方式即可
-- `NBA比分-*.zip`：备用压缩包
+- `NBAScoreboard-*.dmg`：拖拽安装，双击后把 App 拖进「应用程序」快捷方式即可
+- `NBAScoreboard-*.zip`：备用压缩包
 
 要求：**macOS 13 或更新版本**，Apple Silicon（M 系列）与 Intel 芯片均支持。
 
@@ -59,8 +59,8 @@ bash package.sh
 
 `dist/` 下会生成：
 
-- `NBA比分-1.0-universal.dmg`（带安装引导背景、`/Applications` 快捷方式）
-- `NBA比分-1.0-universal.zip`
+- `NBAScoreboard-1.0-universal.dmg`（带安装引导背景、`/Applications` 快捷方式）
+- `NBAScoreboard-1.0-universal.zip`
 
 如果本机 Python 环境安装了 `dmgbuild`，DMG 会带自定义背景和图标布局；否则自动降级为普通压缩 DMG，仍包含「应用程序」快捷方式。
 

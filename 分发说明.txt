@@ -1,7 +1,7 @@
 NBA 菜单栏实时比分 v1.0 — 使用说明
 
 【安装】
-1. 双击打开 NBA比分-1.0-universal.dmg
+1. 双击打开 NBAScoreboard-1.0-universal.dmg
 2. 把 NBAScoreboard.app 拖进窗口里的「应用程序」快捷方式（即拖入安装）
 3. 推出 DMG 即可
 

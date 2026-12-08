@@ -234,8 +234,8 @@ final class ScoreStore: ObservableObject {
         if !selected.isEmpty {
             let index = selectedIndex % selected.count
             let game = selected[index]
-            let suffix = selected.count > 1 ? " \(index + 1)/\(selected.count)" : ""
-            return MenuBarDisplay(game: game, text: baseTitle(for: game), suffix: suffix)
+            // 关注多场时只轮播比分，不显示 1/4 序号，也不额外留白。
+            return MenuBarDisplay(game: game, text: baseTitle(for: game), suffix: "")
         }
 
         let favorites = games.filter { game in

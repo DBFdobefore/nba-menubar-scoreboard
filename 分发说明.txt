@@ -1,4 +1,4 @@
-NBA 菜单栏实时比分 v1.1.0 — 使用说明
+NBA 菜单栏实时比分 v1.1.1 — 使用说明
 
 【安装】
 1. 双击打开 NBAScoreboard-1.0-universal.dmg

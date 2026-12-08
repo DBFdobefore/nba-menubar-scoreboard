@@ -1,5 +1,16 @@
 import SwiftUI
 
+/// 排名列表列宽。表头与数据行必须共用同一组常量，
+/// 否则不同 macOS 版本的字体度量差异会让表头与数据错位。
+private enum StandingColumns {
+    static let rank: CGFloat = 20
+    static let logo: CGFloat = 18
+    static let record: CGFloat = 48
+    static let pct: CGFloat = 46
+    static let gb: CGFloat = 38
+    static let spacing: CGFloat = 4
+}
+
 struct StandingsView: View {
     @EnvironmentObject var store: ScoreStore
     @State private var conference = 0
@@ -67,6 +78,7 @@ struct StandingsView: View {
                         }
                     }
                 }
+                .scrollIndicators(.hidden)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 Divider()
@@ -121,16 +133,23 @@ struct StandingsView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 4) {
-            Text("#").frame(width: 18, alignment: .leading)
-            Text("球队").frame(width: 78, alignment: .leading)
-            Spacer(minLength: 2)
-            Text("战绩").frame(width: 40, alignment: .trailing)
-            Text("胜率").frame(width: 48, alignment: .trailing)
-            Text("胜差").frame(width: 34, alignment: .trailing)
+        HStack(spacing: StandingColumns.spacing) {
+            Text("#")
+                .frame(width: StandingColumns.rank, alignment: .leading)
+            // 与数据行的队标列对齐（占位）
+            Color.clear.frame(width: StandingColumns.logo, height: 1)
+            Text("球队")
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("战绩")
+                .frame(width: StandingColumns.record, alignment: .trailing)
+            Text("胜率")
+                .frame(width: StandingColumns.pct, alignment: .trailing)
+            Text("胜差")
+                .frame(width: StandingColumns.gb, alignment: .trailing)
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
+        .padding(.horizontal, 2)
     }
 
     private func format(_ date: Date) -> String {
@@ -152,12 +171,19 @@ struct StandingsRow: View {
         return store.favoriteTeams.contains(abbreviation)
     }
 
+    /// 连胜统一红、连败统一绿，不再混入其他语义色。
+    private var streakColor: Color {
+        if team.streak.contains("连胜") { return Color(red: 0.94, green: 0.27, blue: 0.34) }
+        if team.streak.contains("连败") { return Color(red: 0.16, green: 0.72, blue: 0.42) }
+        return .secondary
+    }
+
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: StandingColumns.spacing) {
             Text("\(team.rank)")
                 .font(.system(size: 12, weight: team.rank <= 6 ? .semibold : .regular, design: .monospaced))
                 .foregroundStyle(team.rank <= 6 ? Color.accentColor : Color.secondary)
-                .frame(width: 18, alignment: .leading)
+                .frame(width: StandingColumns.rank, alignment: .leading)
 
             logo
 
@@ -181,28 +207,26 @@ struct StandingsRow: View {
                     if !team.streak.isEmpty {
                         Text(team.streak)
                             .font(.caption2)
-                            .foregroundStyle(team.streak.contains("连胜") ? .red : (team.streak.contains("连败") ? .green : .secondary))
+                            .foregroundStyle(streakColor)
                             .lineLimit(1)
                     }
                 }
             }
-            .frame(width: 78, alignment: .leading)
-
-            Spacer(minLength: 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(team.record)
                 .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                .frame(width: 40, alignment: .trailing)
+                .frame(width: StandingColumns.record, alignment: .trailing)
 
             Text(team.winPercentage)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .frame(width: 48, alignment: .trailing)
+                .frame(width: StandingColumns.pct, alignment: .trailing)
 
             Text(team.gamesBehindText)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .frame(width: 34, alignment: .trailing)
+                .frame(width: StandingColumns.gb, alignment: .trailing)
         }
         .padding(.vertical, 3)
         .padding(.horizontal, 2)

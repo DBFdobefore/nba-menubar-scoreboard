@@ -6,32 +6,38 @@ struct MenuBarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TabView(selection: $tab) {
-                ScoresTabView()
-                    .tabItem {
-                        Label("比分", systemImage: "chart.bar.fill")
-                    }
-                    .tag(0)
-
-                StandingsView()
-                    .tabItem {
-                        Label("排名", systemImage: "trophy.fill")
-                    }
-                    .tag(1)
+            // 自定义分段标签：与弹窗共用同一背景，避免原生 TabView 顶部那条异色横条。
+            HStack(spacing: 4) {
+                tabButton("比分", tag: 0)
+                tabButton("排名", tag: 1)
             }
+            .padding(.horizontal, 12)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+
+            Group {
+                if tab == 0 {
+                    ScoresTabView()
+                } else {
+                    StandingsView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             Divider()
 
             HStack {
-                Spacer()
                 Button {
                     store.openSettings()
                 } label: {
-                    Text("设置…").font(.caption2)
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 13, weight: .regular))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("设置主队")
 
-                Text("·").font(.caption2).foregroundStyle(.secondary)
+                Spacer()
 
                 Button {
                     store.quit()
@@ -41,11 +47,33 @@ struct MenuBarView: View {
                         .foregroundStyle(.red)
                 }
                 .buttonStyle(.plain)
-                Spacer()
             }
-            .padding(.vertical, 7)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
         }
         .frame(width: 360, height: 480)
+    }
+
+    private func tabButton(_ title: String, tag: Int) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.15)) { tab = tag }
+        } label: {
+            Text(title)
+                .font(.caption)
+                .fontWeight(tab == tag ? .semibold : .regular)
+                .frame(maxWidth: .infinity, minHeight: 24)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(tab == tag ? Color.accentColor.opacity(0.22) : Color.secondary.opacity(0.08))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(tab == tag ? Color.accentColor.opacity(0.45) : Color.clear, lineWidth: 1)
+                )
+                .foregroundStyle(tab == tag ? Color.accentColor : Color.secondary)
+                .contentShape(RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(.plain)
     }
 }
 

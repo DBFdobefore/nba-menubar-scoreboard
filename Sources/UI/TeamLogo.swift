@@ -86,6 +86,11 @@ enum TeamLogo {
         NSGraphicsContext.current?.cgContext.restoreGState()
     }
 
+    /// SwiftUI 视图里复用同一套本地队标资源。
+    static func image(for abbreviation: String) -> NSImage? {
+        logo(for: abbreviation)
+    }
+
     private static func logo(for abbreviation: String) -> NSImage? {
         let canonical = TeamMapper.canonical(abbreviation)
         if let cached = logoCache[canonical] { return cached }

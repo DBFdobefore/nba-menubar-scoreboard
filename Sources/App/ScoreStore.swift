@@ -14,9 +14,12 @@ final class ScoreStore: ObservableObject {
     @Published var dataSource: DataSource = .espn
     @Published var isStale = false
     @Published var errorMessage: String?
+    @Published var standings: StandingsResult?
+    @Published var standingsErrorMessage: String?
 
     private var loopTask: Task<Void, Never>?
     private var titleTask: Task<Void, Never>?
+    private var standingsTask: Task<Void, Never>?
     private var settingsWindow: NSWindow?
 
     private init() {
@@ -41,7 +44,18 @@ final class ScoreStore: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { await self?.refreshOnce() }
+            Task {
+                await self?.refreshOnce()
+                await self?.refreshStandings()
+            }
+        }
+
+        standingsTask = Task { [weak self] in
+            guard let self else { return }
+            while !Task.isCancelled {
+                await self.refreshStandings()
+                try? await Task.sleep(nanoseconds: Constants.standingsRefreshNanoseconds)
+            }
         }
 
         titleTask = Task { [weak self] in
@@ -63,6 +77,8 @@ final class ScoreStore: ObservableObject {
         loopTask = nil
         titleTask?.cancel()
         titleTask = nil
+        standingsTask?.cancel()
+        standingsTask = nil
     }
 
     /// 面板里的退出入口：先停掉轮询任务，再退出进程。
@@ -257,6 +273,13 @@ final class ScoreStore: ObservableObject {
 
     private static func trim(_ text: String) -> String {
         text.count > 26 ? String(text.prefix(25)) + "…" : text
+    }
+
+    @MainActor
+    func refreshStandings() async {
+        let result = await StandingsService.fetch()
+        standings = result
+        standingsErrorMessage = result.errorMessage
     }
 
     private func refreshOnce() async {

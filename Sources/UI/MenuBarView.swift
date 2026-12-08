@@ -2,6 +2,55 @@ import SwiftUI
 
 struct MenuBarView: View {
     @EnvironmentObject var store: ScoreStore
+    @State private var tab = 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TabView(selection: $tab) {
+                ScoresTabView()
+                    .tabItem {
+                        Label("比分", systemImage: "chart.bar.fill")
+                    }
+                    .tag(0)
+
+                StandingsView()
+                    .tabItem {
+                        Label("排名", systemImage: "trophy.fill")
+                    }
+                    .tag(1)
+            }
+
+            Divider()
+
+            HStack {
+                Spacer()
+                Button {
+                    store.openSettings()
+                } label: {
+                    Text("设置…").font(.caption2)
+                }
+                .buttonStyle(.plain)
+
+                Text("·").font(.caption2).foregroundStyle(.secondary)
+
+                Button {
+                    store.quit()
+                } label: {
+                    Text("退出 NBA 比分")
+                        .font(.caption2)
+                        .foregroundStyle(.red)
+                }
+                .buttonStyle(.plain)
+                Spacer()
+            }
+            .padding(.vertical, 7)
+        }
+        .frame(width: 360, height: 480)
+    }
+}
+
+private struct ScoresTabView: View {
+    @EnvironmentObject var store: ScoreStore
 
     var body: some View {
         ScrollView {
@@ -38,12 +87,6 @@ struct MenuBarView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button {
-                        store.openSettings()
-                    } label: {
-                        Text("设置…").font(.caption2)
-                    }
-                    .buttonStyle(.plain)
                 }
 
                 if let updated = store.lastUpdated {
@@ -57,25 +100,9 @@ struct MenuBarView: View {
                         .foregroundStyle(.orange)
                         .lineLimit(2)
                 }
-
-                Divider()
-
-                HStack {
-                    Spacer()
-                    Button {
-                        store.quit()
-                    } label: {
-                        Text("退出 NBA 比分")
-                            .font(.caption2)
-                            .foregroundStyle(.red)
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
-                }
             }
             .padding(12)
         }
-        .frame(width: 360, height: 460)
     }
 
     @ViewBuilder

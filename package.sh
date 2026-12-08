@@ -3,8 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP="$ROOT/dist/NBAScoreboard.app"
-DMG="$ROOT/dist/NBAScoreboard-1.0-universal.dmg"
-ZIP="$ROOT/dist/NBAScoreboard-1.0-universal.zip"
+DMG="$ROOT/dist/NBAScoreboard-1.1.0-universal.dmg"
+ZIP="$ROOT/dist/NBAScoreboard-1.1.0-universal.zip"
 PYBIN="${PYBIN:-$(command -v python3 || true)}"
 TEMPS=()
 cleanup() { for d in "${TEMPS[@]}"; do [ -n "$d" ] && rm -rf "$d"; done; }

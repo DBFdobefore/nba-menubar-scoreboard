@@ -30,7 +30,8 @@ xattr -dr com.apple.quarantine /Applications/NBAScoreboard.app
 
 - **菜单栏实时比分**：显示「客队队标 比分 主队队标」；当日无比赛时显示「无比赛」
 - **下拉面板**：按「我的球队 / 进行中 / 未开始 / 已结束」分区展示当日比赛
-- **主队置顶**：设置里勾选主队，相关比赛优先显示
+- **实时排名标签页**：面板顶部切到「排名」，查看东西部 30 队实时排名、胜负、胜率、胜差和近况
+- **主队置顶**：设置里勾选主队，相关比赛优先显示；排名页也会给主队打星标
 - **多场关注轮播**：点比赛行左侧圆点勾选，可多选，菜单栏每 5 秒轮播一场，并显示 `1/3` 序号
 - **跳转技术统计**：点击比赛行其他区域，用默认浏览器打开直播吧对应比赛页
 - **动态刷新**：有进行中比赛时 30 秒刷新一次，否则 5 分钟刷新一次；电脑唤醒后也会刷新
@@ -72,10 +73,10 @@ bash package.sh
 .
 ├── Sources/
 │   ├── App/           # App 入口、状态管理、轮询与轮播
-│   ├── Models/        # 比赛模型与 ESPN DTO
-│   ├── Services/      # 数据抓取、缓存、北京时间窗口、队名映射
+│   ├── Models/        # 比赛模型、ESPN DTO、排名模型
+│   ├── Services/      # 比分抓取、排名抓取、缓存、北京时间窗口、队名映射
 │   ├── Support/       # 常量与命令行调试入口
-│   └── UI/            # 菜单栏合成图、下拉面板、比赛行、设置窗口
+│   └── UI/            # 菜单栏合成图、比分/排名标签页、比赛行、设置窗口
 ├── Resources/
 │   ├── Logos/         # 30 支球队队标
 │   ├── Info.plist
@@ -94,7 +95,8 @@ bash package.sh
 
 - **主源**：ESPN 公开 scoreboard JSON，无需 API key
 - **兜底**：直播吧首页公开 HTML 解析；再失败读本地缓存
-- **缓存**：`~/Library/Application Support/NBAScoreboard/cache.json`，仅当天有效，超过 2 小时标记为陈旧
+- **排名**：直接读取直播吧数据页 `https://data.zhibo8.cc/pc_main_data/` 排名标签背后的公开 JSON（`stats.qiumibao.com`），每 5 分钟刷新一次
+- **缓存**：`~/Library/Application Support/NBAScoreboard/cache.json`（比分）与 `standings.json`（排名），超过 2 小时标记为陈旧
 - **“当日”口径**：按北京时间日历日计算。ESPN 按美东赛程日索引，因此会并发查询 `[昨天, 今天, 明天]` 三个 key，再按北京时间过滤
 - **关注场次**：保存在 `UserDefaults` 的 `selectedGameIDs`
 - **主队选择**：保存在 `UserDefaults` 的 `favoriteTeams`
@@ -114,6 +116,7 @@ BIN="dist/NBAScoreboard.app/Contents/MacOS/NBAScoreboard"
 "$BIN" --links                      # 检查每场比赛匹配到的直播吧链接
 "$BIN" --title                      # 检查当前勾选场次的菜单栏轮播标题
 "$BIN" --menubar-image              # 导出菜单栏合成图到 /tmp/nba_menubar_render.png
+"$BIN" --standings                  # 打印东西部实时排名
 ```
 
 调试主队设置窗口：

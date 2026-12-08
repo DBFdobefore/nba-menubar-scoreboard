@@ -13,6 +13,7 @@ enum DumpCommand {
         if CommandLine.arguments.contains("--links") { source = "links" }
         if CommandLine.arguments.contains("--title") { source = "title" }
         if CommandLine.arguments.contains("--menubar-image") { source = "menubar-image" }
+        if CommandLine.arguments.contains("--standings") { source = "standings" }
 
         var index = 1
         while index < args.count {
@@ -22,6 +23,8 @@ enum DumpCommand {
                 source = "title"
             } else if args[index] == "--menubar-image" {
                 source = "menubar-image"
+            } else if args[index] == "--standings" {
+                source = "standings"
             } else if args[index] == "--date", index + 1 < args.count {
                 dateString = args[index + 1]
                 index += 1
@@ -44,6 +47,23 @@ enum DumpCommand {
 
     private static func perform(dateString: String?, source: String) async -> Int32 {
         let window = dateString.flatMap { DateWindow.compute(dateString: $0) } ?? DateWindow.compute()
+
+        if source == "standings" {
+            let result = await StandingsService.fetch()
+            print("[STANDINGS] \(result.season) | \(result.sourceLabel) | \(format(result.fetchedAt))\(result.isStale ? " (陈旧)" : "")")
+            for group in result.groups {
+                print("[\(group.title)] \(group.teams.count) 队")
+                for team in group.teams {
+                    let abbr = team.abbreviation.map { "(\($0))" } ?? ""
+                    print("  \(team.rank). \(team.name)\(abbr)  \(team.record)  胜率 \(team.winPercentage)  胜差 \(team.gamesBehindText)  近况 \(team.streak)")
+                }
+            }
+            if let error = result.errorMessage {
+                FileHandle.standardError.write("ERROR: \(error)\n".data(using: .utf8)!)
+                return result.isEmpty ? 1 : 0
+            }
+            return result.isEmpty ? 1 : 0
+        }
 
         if source == "title" {
             let result = await ScoreService.fetch(window: window)
